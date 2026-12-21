@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a2323">
+<title>buddX – Katıl · akışkan süre</title>
+<meta name="claude:search" content="Telefon için bir uygulama ekranı prototipi: bir paylaşım akışında Katıl butonunun içindeki kalan süre, cıva ya da iksir gibi hacimli ve akışkan bir sıvıyla gösterilir ve süre geçtikçe azalır. Butona dokununca sıvı çalkalanır; demo ayarlarından kategori rengi, akış hızı ve kalan süre seçilir. Karanlık, cam efektli bir mobil arayüz.">
+<style>
+  :root { --cat: #ef9c56; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Helvetica Neue", Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  .phone { position: relative; width: 100%; max-width: 430px; height: 100%; margin: 0 auto; overflow: hidden;
+    background:
+      radial-gradient(120% 70% at 70% 25%, rgba(255,190,150,.18), transparent 60%),
+      radial-gradient(90% 60% at 20% 60%, rgba(120,40,60,.35), transparent 70%),
+      linear-gradient(180deg, #7d4b4b 0%, #6f3f42 45%, #4a2a2d 70%, #140b0c 100%); }
+  .phone::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55) 82%, rgba(0,0,0,.85) 100%); }
+  .top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 16px); left: 16px; right: 16px; display: flex; justify-content: space-between; z-index: 3; }
+  .glass-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .demo-chip { align-self: center; height: 32px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .panel { position: absolute; z-index: 4; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 70px); padding: 14px; border-radius: 20px; background: rgba(20,12,14,.72); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: none; }
+  .panel.open { display: block; }
+  .panel h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .opt { height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+  .opt.on { background: rgba(255,255,255,.92); color: #111; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .plus { position: absolute; right: -24px; top: 58%; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 2; }
+  .plus svg { margin-right: 22px; }
+  .info { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); z-index: 2; }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .ava { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3b3b3b, #0b0b0b); flex: none; }
+  .name { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; }
+  .tag { height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; border: 1px solid var(--cat); background: color-mix(in srgb, var(--cat) 22%, transparent); }
+  .ago { font-size: 14px; font-weight: 400; color: rgba(255,255,255,.6); }
+  .loc { margin-top: 6px; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 500; }
+  .txt { margin: 18px 0 14px; font-size: 16px; font-weight: 600; }
+  .btns { display: flex; gap: 13px; }
+  .btn { position: relative; height: 46px; flex: 1; border-radius: 23px; overflow: hidden; }
+  .glassbtn { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.32); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 20px rgba(0,0,0,.25); }
+  .vibe { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 500; }
+  .katil { cursor: pointer; }
+  .katil canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .katil .lbl { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.38); }
+  .timer { width: 40px; display: grid; place-items: center; flex: none; margin-left: 6px; }
+  .tx { display: flex; flex-direction: column; line-height: 1.05; }
+  .tx small { font-size: 12px; font-weight: 400; }
+  .tx b { font-size: 16px; font-weight: 500; }
+  .sep { width: 1px; height: 34px; background: rgba(255,255,255,.45); margin-left: auto; }
+  .k { width: 66px; text-align: center; font-size: 18px; font-weight: 600; }
+  .tabbar { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); height: 64px; border-radius: 32px; z-index: 2; display: flex; align-items: center; justify-content: space-around; background: rgba(40,40,40,.55); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; color: rgba(255,255,255,.55); width: 62px; height: 52px; justify-content: center; border-radius: 26px; }
+  .tab.on { color: #fff; background: rgba(255,255,255,.12); }
+  .toast { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 230px); transform: translateX(-50%); z-index: 5; padding: 10px 16px; border-radius: 18px; background: rgba(20,12,14,.75); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 13px; font-weight: 500; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="top">
+    <div class="glass-ic"><svg width="4" height="18" viewBox="0 0 4 18"><circle cx="2" cy="2" r="2" fill="#fff"/><circle cx="2" cy="9" r="2" fill="#fff"/><circle cx="2" cy="16" r="2" fill="#fff"/></svg></div>
+    <div class="demo-chip" id="demoChip">Demo ayarları ▾</div>
+    <div class="glass-ic"><svg width="20" height="18" viewBox="0 0 24 22"><path d="M12 21s-8.5-5.3-10.4-10.2C.3 7.3 2.4 3 6.4 3c2.3 0 4 1.3 5.6 3.3C13.6 4.3 15.3 3 17.6 3c4 0 6.1 4.3 4.8 7.8C20.5 15.7 12 21 12 21z" fill="none" stroke="#fff" stroke-width="2"/></svg></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <h4>Kategori (sıvının rengi)</h4>
+    <div class="row" id="cats"></div>
+    <h4>Süre akışı</h4>
+    <div class="row" id="speeds"></div>
+    <h4>Kalan süre</h4>
+    <div class="row" id="starts"></div>
+    <h4>Hareket</h4>
+    <div class="row"><div class="opt" id="motionBtn">Hareket sensörünü aç</div></div>
+    <div id="motionInfo" style="font-size:12px;color:rgba(255,255,255,.6);line-height:1.35">Telefonu eğince ya da aşağı yukarı oynatınca su çalkalanır. Sensör yoksa ekranda parmağını sürükle.</div>
+  </div>
+
+  <div class="plus"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3v20M3 13h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+
+  <div class="info">
+    <div class="who">
+      <div class="ava"></div>
+      <div>
+        <div class="name">Ece <span class="tag" id="tag">Food</span> <span class="ago" id="ago">1 sa önce</span></div>
+        <div class="loc"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0a6 6 0 0 1 6 6c0 4.5-6 10-6 10S0 10.5 0 6a6 6 0 0 1 6-6zm0 3.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z" fill="#fff"/></svg>Kadıköy, İstanbul</div>
+      </div>
+    </div>
+    <div class="txt">Kadıköydeyim, kahve içelim</div>
+    <div class="btns">
+      <div class="btn glassbtn vibe">
+        <svg width="34" height="30" viewBox="0 0 34 30"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED89EF"/><stop offset=".5" stop-color="#7C5FE2"/><stop offset="1" stop-color="#55DEDC"/></linearGradient></defs><circle cx="17" cy="15" r="9" fill="none" stroke="url(#vg)" stroke-width="2.2"/><circle cx="14" cy="13" r="1.3" fill="url(#vg)"/><circle cx="20" cy="13" r="1.3" fill="url(#vg)"/><path d="M13.5 17.5q3.5 3 7 0" fill="none" stroke="url(#vg)" stroke-width="2" stroke-linecap="round"/><path d="M5 9q-3 6 0 12M1.5 6q-4 9 0 18M29 9q3 6 0 12M32.5 6q4 9 0 18" fill="none" stroke="url(#vg)" stroke-width="2" stroke-linecap="round"/></svg>
+        Vibe
+      </div>
+      <div class="btn glassbtn katil" id="katil">
+        <canvas id="liq"></canvas>
+        <div class="lbl">
+          <div class="timer"><svg width="18" height="20" viewBox="0 0 18 20"><circle cx="9" cy="11.5" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 11.5V7.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6.5 1.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 11.5 L9 4.5 A7 7 0 0 1 15.6 9.2 Z" fill="#fff"/></svg></div>
+          <div class="tx"><small id="lblTop">Bitmesine</small><b id="lblTime">3 sa</b></div>
+          <div class="sep"></div>
+          <div class="k" id="lblK">Katıl</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Keşfet</div>
+    <div class="tab"><svg width="20" height="22" viewBox="0 0 20 22"><rect x="2" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 9h8M6 13h8M6 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Etkinlikler</div>
+    <div class="tab on"><svg width="16" height="24" viewBox="0 0 16 24"><path d="M10 0 0 14h6l-2 10L16 9H9.5z" fill="currentColor"/></svg>bupp!</div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Mesajlar</div>
+    <div class="tab"><div style="width:22px;height:22px;border-radius:50%;background:#000;border:1px solid rgba(255,255,255,.3)"></div>Profil</div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="liquid.js"></script>
+</body>
+</html>
