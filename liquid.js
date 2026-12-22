@@ -155,14 +155,14 @@ void main(){
   float depth=clamp((s-surf)/(R*2.),0.,1.);     // yüzeyden ne kadar derin
   float yn=q.y/R;
   // su: açık, hafif saydam; derine indikçe renk koyulaşır
-  vec3 c=mix(mix(base,vec3(1.),.28),base*.82,smoothstep(0.,1.,depth));
+  vec3 c=mix(mix(base,vec3(1.),.10),base*.93,smoothstep(0.,1.,depth));
   // tüp hacmi: üst ve alt kenarlar hafif koyu
   float edge=smoothstep(.55,1.,abs(yn));
-  c=mix(c,base*.62,edge*.4);
+  c=mix(c,base*.8,edge*.18);
   // içte kayan ışık desenleri (kostik)
   vec2 cq=vec2(p.x*.035+uT*.4,p.y*.06-uT*.25);
   float cs=noise(cq+vec2(noise(cq*.7+uT*.2)));
-  c+=vec3(.07)*smoothstep(.55,.85,cs)*(1.-depth*.6);
+  c+=vec3(.05)*smoothstep(.55,.85,cs)*(1.-depth*.6);
   // yüzey çizgisi: ince parlak menisküs + altında açık bant
   float ls=abs(ds);
   c=mix(c,vec3(1.),smoothstep(1.8,.3,ls)*.75);
@@ -180,7 +180,7 @@ void main(){
     float m=smoothstep(.6,-.6,length(p-bp)-br)*step(0.,-ds-1.5);
     c=mix(c,vec3(1.),m*.5);
   }
-  float alpha=a*mix(.72,.92,smoothstep(0.,.6,depth));
+  float alpha=a*mix(.95,1.,smoothstep(0.,.6,depth));
   gl_FragColor=vec4(c*alpha,alpha);
 }`;
   let fallback = !gl, uni = {};
